@@ -1,310 +1,143 @@
-import { useEffect, useState } from "react";
-import img1 from "../../assets/images/vfs-hero-section/vfs1.jpg";
-import img2 from "../../assets/images/vfs-hero-section/vfs2.jpg";
-import img3 from "../../assets/images/vfs-hero-section/vfs3.jpg";
-import { CheckCircle } from "lucide-react";
+import { ArrowRight, CheckCircle2, Sparkles } from "lucide-react";
+import { motion as Motion, useReducedMotion } from "framer-motion";
 import { useNavigate } from "react-router-dom";
-const SLIDES = [
-  {
-    src: img1,
-    alt: "M2M passengers",
-  },
-  {
-    src: img2,
-    alt: "M2M vessel",
-  },
-  {
-    src: img3,
-    alt: "M2M ferry interior",
-  },
+import schoolPlayground from "../../assets/images/vfs-hero-section/vfs3.jpg";
+import schoolCommunity from "../../assets/school_gallery/gallery1.jpg";
+import studentAchievement from "../../assets/school_gallery/gallery3.jpg";
+
+const LEARNING_APPROACH = [
+  "Concept-based learning that builds strong foundations",
+  "English communication woven into everyday learning",
+  "Preparation for NEET, JEE, and competitive exams",
+  "Interactive, activity-based classroom experiences",
 ];
 
-const SLOT_STYLES = {
-  mobile: {
-    left: {
-      width: "4.25rem",
-      height: "7.25rem",
-      translateX: "-7.9rem",
-      translateY: "2.25rem",
-      scale: 0.9,
-      opacity: 0.8,
-      borderRadius: "0.875rem",
-      boxShadow: "0 8px 24px rgba(10,35,66,0.08)",
-      zIndex: 10,
-    },
-    center: {
-      width: "11.5rem",
-      height: "10.5rem",
-      translateX: "0rem",
-      translateY: "0rem",
-      scale: 1,
-      opacity: 1,
-      borderRadius: "1rem",
-      boxShadow: "0 18px 40px rgba(10,35,66,0.16)",
-      zIndex: 20,
-    },
-    right: {
-      width: "4.25rem",
-      height: "7.25rem",
-      translateX: "7.9rem",
-      translateY: "2.25rem",
-      scale: 0.9,
-      opacity: 0.8,
-      borderRadius: "0.875rem",
-      boxShadow: "0 8px 24px rgba(10,35,66,0.08)",
-      zIndex: 10,
-    },
-  },
-  sm: {
-    left: {
-      width: "6.875rem",
-      height: "10rem",
-      translateX: "-11.9375rem",
-      translateY: "2.25rem",
-      scale: 0.9,
-      opacity: 0.8,
-      borderRadius: "0.875rem",
-      boxShadow: "0 8px 24px rgba(10,35,66,0.08)",
-      zIndex: 10,
-    },
-    center: {
-      width: "15rem",
-      height: "13.125rem",
-      translateX: "0rem",
-      translateY: "0rem",
-      scale: 1,
-      opacity: 1,
-      borderRadius: "1rem",
-      boxShadow: "0 18px 40px rgba(10,35,66,0.16)",
-      zIndex: 20,
-    },
-    right: {
-      width: "6.875rem",
-      height: "10rem",
-      translateX: "11.9375rem",
-      translateY: "2.25rem",
-      scale: 0.9,
-      opacity: 0.8,
-      borderRadius: "0.875rem",
-      boxShadow: "0 8px 24px rgba(10,35,66,0.08)",
-      zIndex: 10,
-    },
-  },
-  md: {
-    left: {
-      width: "4.5rem",
-      height: "7.375rem",
-      translateX: "-7.875rem",
-      translateY: "2rem",
-      scale: 0.9,
-      opacity: 0.8,
-      borderRadius: "0.875rem",
-      boxShadow: "0 8px 24px rgba(10,35,66,0.08)",
-      zIndex: 10,
-    },
-    center: {
-      width: "10rem",
-      height: "11.875rem",
-      translateX: "0rem",
-      translateY: "0rem",
-      scale: 1,
-      opacity: 1,
-      borderRadius: "1rem",
-      boxShadow: "0 18px 40px rgba(10,35,66,0.16)",
-      zIndex: 20,
-    },
-    right: {
-      width: "4.5rem",
-      height: "7.375rem",
-      translateX: "7.875rem",
-      translateY: "2rem",
-      scale: 0.9,
-      opacity: 0.8,
-      borderRadius: "0.875rem",
-      boxShadow: "0 8px 24px rgba(10,35,66,0.08)",
-      zIndex: 10,
-    },
-  },
-  lg: {
-    left: {
-      width: "7.5rem",
-      height: "11.25rem",
-      translateX: "-14.125rem",
-      translateY: "2.5rem",
-      scale: 0.9,
-      opacity: 0.8,
-      borderRadius: "0.875rem",
-      boxShadow: "0 8px 24px rgba(10,35,66,0.08)",
-      zIndex: 10,
-    },
-    center: {
-      width: "18.75rem",
-      height: "16.25rem",
-      translateX: "0rem",
-      translateY: "0rem",
-      scale: 1,
-      opacity: 1,
-      borderRadius: "1rem",
-      boxShadow: "0 18px 40px rgba(10,35,66,0.16)",
-      zIndex: 20,
-    },
-    right: {
-      width: "7.5rem",
-      height: "11.25rem",
-      translateX: "14.125rem",
-      translateY: "2.5rem",
-      scale: 0.9,
-      opacity: 0.8,
-      borderRadius: "0.875rem",
-      boxShadow: "0 8px 24px rgba(10,35,66,0.08)",
-      zIndex: 10,
-    },
-  },
-};
-
-function getImageSlot(imageIndex, activeIndex, totalImages) {
-  const relativeIndex = (imageIndex - activeIndex + totalImages) % totalImages;
-
-  if (relativeIndex === 0) return "left";
-  if (relativeIndex === 1) return "center";
-  return "right";
-}
-
-function getViewportKey() {
-  if (typeof window === "undefined") {
-    return "lg";
-  }
-
-  if (window.innerWidth >= 1024) return "lg";
-  if (window.innerWidth >= 768) return "md";
-  if (window.innerWidth >= 640) return "sm";
-  return "mobile";
-}
-
 export default function AboutM2MFerriesSection() {
-  const [activeIndex, setActiveIndex] = useState(0);
-  const [viewportKey, setViewportKey] = useState(getViewportKey);
   const navigate = useNavigate();
-
-  useEffect(() => {
-    const intervalId = window.setInterval(() => {
-      setActiveIndex((currentIndex) => (currentIndex + 1) % SLIDES.length);
-    }, 2800);
-
-    return () => window.clearInterval(intervalId);
-  }, []);
-
-  useEffect(() => {
-    const handleResize = () => {
-      setViewportKey(getViewportKey());
-    };
-
-    handleResize();
-    window.addEventListener("resize", handleResize);
-
-    return () => window.removeEventListener("resize", handleResize);
-  }, []);
+  const reduceMotion = useReducedMotion();
 
   return (
-    <section className="bg-[linear-gradient(180deg,#94D4FF47_0%,#94D4FF47_72%,#EAF8FF_100%)] px-4 py-10 md:px-6 md:py-14 lg:px-6">
-      <div className="mx-auto max-w-[1200px]">
-        <h2 className="text-left text-[30px] font-semibold leading-tight text-[#0A2342] md:text-center md:text-[44px]">
-          About Vrinda Foundation School
-        </h2>
+    <section
+      id="school-story"
+      className="scroll-mt-20 overflow-hidden bg-white px-4 py-16 md:px-6 md:py-24"
+    >
+      <div className="mx-auto grid max-w-[1180px] items-center gap-12 lg:grid-cols-[0.95fr_1.05fr] lg:gap-16">
+        <Motion.div
+          initial={reduceMotion ? false : { opacity: 0, x: -18 }}
+          whileInView={{ opacity: 1, x: 0 }}
+          viewport={{ once: true, amount: 0.18 }}
+          transition={{ duration: reduceMotion ? 0 : 0.55, ease: "easeOut" }}
+          className="relative mx-auto w-full max-w-[560px]"
+        >
+          <div className="absolute -left-8 top-12 h-48 w-48 rounded-full bg-cyan-100/70 blur-3xl" />
+          <div className="absolute -right-5 bottom-4 h-48 w-48 rounded-full bg-sky-100 blur-3xl" />
 
-        <div className="mt-8 grid items-start gap-5 md:mt-10 md:grid-cols-2 md:max-lg:grid-cols-[320px_minmax(0,1fr)] md:max-lg:gap-6 lg:gap-10">
-          <div className="mx-auto w-full max-w-[22rem] min-[360px]:max-w-[24rem] md:mx-0 md:max-lg:w-[320px] md:max-lg:max-w-full lg:max-w-[34rem]">
-            <div className="relative h-[10.75rem] min-[360px]:h-[11.5rem] sm:h-[13.5rem] md:h-[12rem] lg:h-[16.5rem]">
-              {SLIDES.map((slide, index) => {
-                const slot = getImageSlot(index, activeIndex, SLIDES.length);
-                const slotStyle = SLOT_STYLES[viewportKey][slot];
-
-                return (
-                  <CarouselImage
-                    key={`${slide.alt}-${index}`}
-                    slide={slide}
-                    slotStyle={slotStyle}
-                  />
-                );
-              })}
-            </div>
-          </div>
-
-          <div className="min-w-0 text-left">
-            <h3 className="text-[22px] font-semibold leading-tight text-[#0A2342] md:text-[28px]">
-              How We Teach at Vrinda Foundation School
-            </h3>
-
-            <p className="mt-4 max-w-[38rem] text-[14px] leading-[1.8] text-slate-600 md:text-[16px]">
-              We focus on building strong concepts, communication skills, and
-              confidence in every student through modern and engaging teaching
-              methods.
-            </p>
-
-            <p className="mt-4 max-w-[38rem] text-[14px] leading-[1.8] text-slate-600 md:text-[16px]">
-              Concept-based learning, English communication focus, preparation for
-              NEET and JEE, and interactive activity-based classes help students
-              stay engaged and confident.
-            </p>
-
-            <div className="mt-6 space-y-3 text-sm text-[#0A2342]">
-              {[
-                "Concept-Based Learning",
-                "English Communication Focus",
-                "Preparation for NEET, JEE & Competitive Exams",
-                "Interactive & Activity-Based Classes",
-              ].map((item) => (
-                <div key={item} className="flex items-center gap-2">
-                  <CheckCircle size={16} className="text-[#00CFC8]" />
-                  <span>{item}</span>
-                </div>
-              ))}
+          <div className="relative grid h-[420px] grid-cols-[1.05fr_0.95fr] grid-rows-2 gap-3 sm:h-[500px] sm:gap-4">
+            <div className="relative row-span-2 overflow-hidden rounded-[26px] shadow-[0_20px_45px_rgba(10,35,66,0.16)] sm:rounded-[32px]">
+              <img
+                src={studentAchievement}
+                alt="A Vrinda Foundation School student celebrating an achievement"
+                loading="lazy"
+                decoding="async"
+                className="h-full w-full object-cover transition-transform duration-700 hover:scale-[1.04]"
+              />
+              <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-[#071A33]/75 to-transparent p-4 pt-12 sm:p-5 sm:pt-16">
+                <p className="text-sm font-semibold text-white sm:text-base">
+                  Every milestone matters
+                </p>
+              </div>
             </div>
 
-            {/* <button
-              onClick={() => navigate("/academics")}
-              className="mt-6 rounded-md bg-primary-dark px-5 py-2 text-[14px] font-semibold text-white transition hover:scale-105"
-            >
-              Explore Academics
-            </button> */}
+            <div className="overflow-hidden rounded-[22px] shadow-[0_16px_34px_rgba(10,35,66,0.12)] sm:rounded-[28px]">
+              <img
+                src={schoolPlayground}
+                alt="Play and activity space at Vrinda Foundation School"
+                loading="lazy"
+                decoding="async"
+                className="h-full w-full object-cover transition-transform duration-700 hover:scale-[1.04]"
+              />
+            </div>
+
+            <div className="overflow-hidden rounded-[22px] shadow-[0_16px_34px_rgba(10,35,66,0.12)] sm:rounded-[28px]">
+              <img
+                src={schoolCommunity}
+                alt="Students taking part in a school community gathering"
+                loading="lazy"
+                decoding="async"
+                className="h-full w-full object-cover transition-transform duration-700 hover:scale-[1.04]"
+              />
+            </div>
+
+            <div className="absolute -bottom-5 right-4 inline-flex items-center gap-2 rounded-2xl border border-white/80 bg-white/95 px-4 py-3 shadow-[0_12px_30px_rgba(10,35,66,0.12)] sm:right-6 sm:px-5">
+              <Sparkles size={17} className="text-[#00A9A3]" />
+              <span className="text-xs font-semibold text-[#0A2342] sm:text-sm">
+                Learning, belonging, becoming
+              </span>
+            </div>
           </div>
-        </div>
+        </Motion.div>
+
+        <Motion.div
+          initial={reduceMotion ? false : { opacity: 0, x: 18 }}
+          whileInView={{ opacity: 1, x: 0 }}
+          viewport={{ once: true, amount: 0.18 }}
+          transition={{ duration: reduceMotion ? 0 : 0.55, ease: "easeOut" }}
+          className="pt-4 lg:pt-0"
+        >
+          <span className="inline-flex items-center gap-2 rounded-full border border-[#CDE9EF] bg-[#F0FBFC] px-4 py-2 text-[11px] font-semibold uppercase tracking-[0.18em] text-[#087E89]">
+            <Sparkles size={14} />
+            How we help students thrive
+          </span>
+
+          <h2 className="mt-5 text-3xl font-semibold leading-tight tracking-tight text-[#0A2342] md:text-[44px]">
+            More than lessons.
+            <span className="block text-[#137DC5]">A foundation for life.</span>
+          </h2>
+
+          <p className="mt-5 text-[15px] leading-7 text-slate-600 md:text-base md:leading-8">
+            We believe meaningful learning begins with understanding. Our
+            teachers help students ask questions, connect ideas, and take pride
+            in steady progress.
+          </p>
+          <p className="mt-4 text-[15px] leading-7 text-slate-600 md:text-base md:leading-8">
+            From classroom activities to academic guidance, we work to create an
+            encouraging environment where children can discover their strengths
+            and prepare for the opportunities ahead.
+          </p>
+
+          <ul className="mt-7 space-y-3.5">
+            {LEARNING_APPROACH.map((item, index) => (
+              <Motion.li
+                key={item}
+                initial={reduceMotion ? false : { opacity: 0, x: 10 }}
+                whileInView={{ opacity: 1, x: 0 }}
+                viewport={{ once: true, amount: 0.4 }}
+                transition={{
+                  duration: reduceMotion ? 0 : 0.35,
+                  delay: reduceMotion ? 0 : index * 0.06,
+                }}
+                className="flex items-start gap-3 text-sm leading-6 text-[#29435D] sm:text-[15px]"
+              >
+                <CheckCircle2
+                  size={19}
+                  className="mt-0.5 shrink-0 text-[#0AADA8]"
+                  aria-hidden="true"
+                />
+                <span>{item}</span>
+              </Motion.li>
+            ))}
+          </ul>
+
+          <button
+            type="button"
+            onClick={() => navigate("/admissions")}
+            className="group mt-8 inline-flex items-center gap-2 rounded-full bg-[#0A2342] px-6 py-3.5 text-sm font-semibold text-white shadow-[0_12px_28px_rgba(10,35,66,0.17)] transition duration-200 hover:-translate-y-0.5 hover:bg-[#137DC5] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#137DC5]"
+          >
+            Discover admissions
+            <ArrowRight size={16} className="transition-transform group-hover:translate-x-1" />
+          </button>
+        </Motion.div>
       </div>
     </section>
-  );
-}
-
-function CarouselImage({ slide, slotStyle }) {
-  const [isLoaded, setIsLoaded] = useState(false);
-
-  return (
-    <div
-      className="absolute left-1/2 top-0 overflow-hidden transition-all duration-700 ease-in-out will-change-transform"
-      style={{
-        width: slotStyle.width,
-        height: slotStyle.height,
-        opacity: slotStyle.opacity,
-        borderRadius: slotStyle.borderRadius,
-        boxShadow: slotStyle.boxShadow,
-        zIndex: slotStyle.zIndex,
-        transform:
-          `translate3d(calc(-50% + ${slotStyle.translateX}), ${slotStyle.translateY}, 0) scale(${slotStyle.scale})`,
-        transformOrigin: "center center",
-        backfaceVisibility: "hidden",
-      }}
-    >
-      
-      <img
-        src={slide.src}
-        alt={slide.alt}
-        loading="eager"
-        decoding="async"
-        className={`h-full w-full object-cover transition-opacity duration-300 ${
-          isLoaded ? "opacity-100" : "opacity-0"
-        }`}
-        onLoad={() => setIsLoaded(true)}
-        onError={() => setIsLoaded(true)}
-      />
-    </div>
   );
 }

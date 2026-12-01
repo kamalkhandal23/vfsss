@@ -6,6 +6,7 @@ import {
   Users,
   Video,
 } from "lucide-react";
+import { motion as Motion, useReducedMotion } from "framer-motion";
 
 const PILLARS = [
   {
@@ -39,12 +40,20 @@ const VALUES = [
 ];
 
 export default function AchievementSection() {
+  const reduceMotion = useReducedMotion();
+
   return (
     <section className="relative overflow-hidden bg-[#F4F8FB] px-4 py-16 md:px-6 md:py-24">
       <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_left,_rgba(0,207,200,0.09),_transparent_28%),radial-gradient(circle_at_bottom_right,_rgba(19,125,197,0.08),_transparent_30%)]" />
 
       <div className="relative mx-auto grid max-w-[1200px] gap-10 lg:grid-cols-[0.95fr_1.05fr] lg:items-center">
-        <div className="max-w-[560px]">
+        <Motion.div
+          initial={reduceMotion ? false : { opacity: 0, x: -18 }}
+          whileInView={{ opacity: 1, x: 0 }}
+          viewport={{ once: true, amount: 0.18 }}
+          transition={{ duration: reduceMotion ? 0 : 0.55, ease: "easeOut" }}
+          className="max-w-[560px]"
+        >
           <span className="inline-flex items-center gap-2 rounded-full border border-sky-200 bg-white px-4 py-1 text-[12px] font-semibold tracking-[0.18em] text-sky-700 uppercase shadow-sm">
             <Sparkles size={14} />
             What Sets Us Apart
@@ -62,9 +71,10 @@ export default function AchievementSection() {
 
           <div className="mt-6 grid gap-3 sm:grid-cols-2">
             {VALUES.map((value) => (
-              <div
+              <Motion.div
                 key={value}
-                className="flex items-center gap-3 rounded-[18px] border border-slate-200/80 bg-white px-4 py-3 shadow-[0_10px_24px_rgba(10,35,66,0.06)]"
+                whileHover={reduceMotion ? undefined : { y: -3 }}
+                className="flex items-center gap-3 rounded-[18px] border border-slate-200/80 bg-white px-4 py-3 shadow-[0_10px_24px_rgba(10,35,66,0.06)] transition-shadow hover:shadow-[0_16px_30px_rgba(10,35,66,0.1)]"
               >
                 <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#0A2342]/8 text-[#0A2342]">
                   <GraduationCap size={18} />
@@ -72,12 +82,18 @@ export default function AchievementSection() {
                 <span className="text-[14px] font-medium text-[#0A2342]">
                   {value}
                 </span>
-              </div>
+              </Motion.div>
             ))}
           </div>
-        </div>
+        </Motion.div>
 
-        <div className="relative">
+        <Motion.div
+          initial={reduceMotion ? false : { opacity: 0, x: 18 }}
+          whileInView={{ opacity: 1, x: 0 }}
+          viewport={{ once: true, amount: 0.18 }}
+          transition={{ duration: reduceMotion ? 0 : 0.55, ease: "easeOut" }}
+          className="relative"
+        >
           <div className="absolute -left-8 top-10 h-28 w-28 rounded-full bg-[#00CFC8]/15 blur-3xl" />
           <div className="absolute -right-6 bottom-8 h-32 w-32 rounded-full bg-[#137DC5]/15 blur-3xl" />
 
@@ -100,9 +116,10 @@ export default function AchievementSection() {
                 const Icon = pillar.icon;
 
                 return (
-                  <article
+                  <Motion.article
                     key={pillar.title}
-                    className="rounded-[24px] border border-slate-200/80 bg-[#F8FBFD] p-5 shadow-[0_10px_24px_rgba(10,35,66,0.06)]"
+                    whileHover={reduceMotion ? undefined : { y: -5 }}
+                    className="h-full rounded-[24px] border border-slate-200/80 bg-[#F8FBFD] p-5 shadow-[0_10px_24px_rgba(10,35,66,0.06)] transition-shadow duration-300 hover:shadow-[0_18px_36px_rgba(10,35,66,0.12)]"
                   >
                     <div
                       className={`flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-br ${pillar.accent} text-white shadow-md`}
@@ -116,12 +133,12 @@ export default function AchievementSection() {
                     <p className="mt-2 text-[13px] leading-[1.75] text-slate-600">
                       {pillar.description}
                     </p>
-                  </article>
+                  </Motion.article>
                 );
               })}
             </div>
           </div>
-        </div>
+        </Motion.div>
       </div>
     </section>
   );

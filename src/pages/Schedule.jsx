@@ -18,7 +18,12 @@ import {
 
 import AdmissionFormModal from "../components/ui/modal/AdmissionFormModal";
 import { useEffect, useRef, useState } from "react";
-import { motion as Motion, useReducedMotion } from "framer-motion";
+import {
+  AnimatePresence,
+  motion as Motion,
+  useInView,
+  useReducedMotion,
+} from "framer-motion";
 import admissionVideo from "../assets/videos/admission-video.MP4";
 import admissionFallback from "../assets/icons/admission.png";
 
@@ -135,8 +140,10 @@ const REQUIRED_DOCUMENTS = [
 
 export default function Admissions() {
   const videoRef = useRef(null);
+  const heroRef = useRef(null);
   const [openForm, setOpenForm] = useState(false);
   const reduceMotion = useReducedMotion();
+  const isHeroInView = useInView(heroRef, { amount: 0.2, initial: true });
 
   useEffect(() => {
     const video = videoRef.current;
@@ -159,7 +166,7 @@ export default function Admissions() {
     <div className="bg-[#F4F8FB] overflow-hidden">
 
       {/* ================= HERO ================= */}
-      <section className="relative isolate min-h-[560px] overflow-hidden bg-[#071A33] text-white md:min-h-[680px]">
+      <section ref={heroRef} className="relative isolate min-h-[560px] overflow-hidden bg-[#071A33] text-white md:min-h-[680px]">
         <img
           src={admissionFallback}
           alt=""
@@ -245,14 +252,23 @@ export default function Admissions() {
             </div>
             <div className="mt-7 space-y-4">
               {ADMISSION_STEPS.map((step, index) => (
-                <div key={step.title} className="flex items-center gap-4">
+                <Motion.div
+                  key={step.title}
+                  initial={reduceMotion ? false : { opacity: 0, x: 14 }}
+                  animate={{ opacity: 1, x: 0 }}
+                  transition={{
+                    duration: reduceMotion ? 0 : 0.4,
+                    delay: reduceMotion ? 0 : 0.35 + index * 0.1,
+                  }}
+                  className="flex items-center gap-4"
+                >
                   <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full border border-white/20 bg-white/10 text-xs font-bold text-cyan-100">
                     0{index + 1}
                   </span>
                   <span className="text-sm font-medium text-white/90">
                     {step.title}
                   </span>
-                </div>
+                </Motion.div>
               ))}
             </div>
             <div className="mt-7 border-t border-white/15 pt-5 text-sm leading-6 text-white/70">
@@ -491,6 +507,40 @@ export default function Admissions() {
         isOpen={openForm}
         onClose={() => setOpenForm(false)}
       />
+
+      <AnimatePresence>
+        {!isHeroInView && !openForm && (
+          <Motion.aside
+            initial={reduceMotion ? false : { opacity: 0, y: 28 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={reduceMotion ? undefined : { opacity: 0, y: 20 }}
+            transition={{ duration: reduceMotion ? 0 : 0.25, ease: "easeOut" }}
+            className="fixed inset-x-3 bottom-3 z-40 mx-auto flex max-w-[680px] items-center justify-between gap-3 rounded-2xl border border-white/70 bg-white/95 p-3 shadow-[0_14px_45px_rgba(10,35,66,0.2)] backdrop-blur-xl sm:inset-x-5 sm:bottom-5 sm:gap-5 sm:rounded-full sm:px-5 sm:py-3"
+            aria-label="Admission help and application"
+          >
+            <div className="min-w-0 pl-1">
+              <p className="truncate text-sm font-semibold text-[#0A2342]">
+                Ready to take the next step?
+              </p>
+              <a
+                href="tel:9001700414"
+                className="mt-0.5 inline-flex items-center gap-1.5 text-xs font-medium text-slate-600 transition-colors hover:text-[#137DC5] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#137DC5]"
+              >
+                <Phone size={13} aria-hidden="true" />
+                Call our admissions team
+              </a>
+            </div>
+            <button
+              type="button"
+              onClick={() => setOpenForm(true)}
+              className="inline-flex shrink-0 items-center gap-2 rounded-full bg-[#0A2342] px-4 py-3 text-xs font-semibold text-white shadow-md transition duration-200 hover:-translate-y-0.5 hover:bg-[#137DC5] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#137DC5] sm:px-5 sm:text-sm"
+            >
+              Apply now
+              <ArrowRight size={15} aria-hidden="true" />
+            </button>
+          </Motion.aside>
+        )}
+      </AnimatePresence>
     </div>
   );
 }
